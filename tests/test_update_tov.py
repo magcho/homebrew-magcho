@@ -66,6 +66,17 @@ class UpdateFormulaTests(unittest.TestCase):
         result = update_tov.update_formula(formula, "v1.2.1", self.checksums)
         self.assertIn(f'sha256 "{"a" * 64}"\n\n', result)
 
+    def test_preserves_download_strategy_option(self):
+        formula = FORMULA.replace(
+            'tov_1.1.1_darwin_arm64.tar.gz"\n',
+            'tov_1.1.1_darwin_arm64.tar.gz", using: GitHubPrivateReleaseDownloadStrategy\n',
+        )
+        result = update_tov.update_formula(formula, "v1.2.1", self.checksums)
+        self.assertIn(
+            'tov_1.2.1_darwin_arm64.tar.gz", using: GitHubPrivateReleaseDownloadStrategy\n',
+            result,
+        )
+
     def test_rejects_release_with_missing_archive_checksum(self):
         del self.checksums["tov_1.2.1_linux_arm64.tar.gz"]
         with self.assertRaisesRegex(ValueError, "missing checksum"):
