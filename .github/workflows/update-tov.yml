@@ -22,7 +22,9 @@ jobs:
       - name: Test updater
         run: python3 -m unittest discover -s tests -v
 
-      - name: Update formula from latest public release
+      - name: Update formula from latest release
+        env:
+          TOV_RELEASE_TOKEN: ${{ secrets.TOV_RELEASE_TOKEN }}
         run: python3 scripts/update_tov.py
 
       - name: Commit formula update
